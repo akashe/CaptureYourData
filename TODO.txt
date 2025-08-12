@@ -1,0 +1,3 @@
+1. Stop automatic reload: I can see in the browser console that 'Checking for conversation...' is updating again and again. Is this needed?
+2. Prompt and response getting mixed up: In the DB I can see that prompt or the question that I am asking is coming as response and the response from the model is being saved as prompt. It should be opoosite.
+3. Only on entry for entire conversation using chatgpt's conversation id: I can see that each single question/prompt and response is being saved as a single entry. I would rather save one entire conversation at a time. You can use the conversation id present in the url as an identifier for the conversation. And update that entry in db whenver new interaction happens in the conversation id.

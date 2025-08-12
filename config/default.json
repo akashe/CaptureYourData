@@ -1,0 +1,27 @@
+{
+  "server": {
+    "port": 3000,
+    "host": "localhost"
+  },
+  "database": {
+    "uri": "mongodb://localhost:27017/llm_interactions",
+    "options": {
+      "maxPoolSize": 10,
+      "serverSelectionTimeoutMS": 5000
+    }
+  },
+  "logging": {
+    "level": "info",
+    "enableVSCodeLogger": true,
+    "enableBrowserExtension": true,
+    "logDirectory": "./logs"
+  },
+  "export": {
+    "formats": ["json", "csv", "training"],
+    "maxExportSize": 100000
+  },
+  "security": {
+    "enableCors": true,
+    "allowedOrigins": ["http://localhost:3000", "chrome-extension://"]
+  }
+}
