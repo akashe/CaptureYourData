@@ -1,15 +1,13 @@
 {
   "name": "capture-your-data",
   "version": "1.0.0",
-  "description": "Capture and log LLM interactions for training data",
+  "description": "Capture and log ChatGPT conversations for training data with conversation-based storage",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "test": "jest",
-    "setup": "node scripts/setup.js",
-    "vscode-logger": "node scripts/start-vscode-logger.js",
-    "build-extensions": "node scripts/build-extensions.js"
+    "setup": "node scripts/setup.js"
   },
   "dependencies": {
     "mongodb": "^6.3.0",

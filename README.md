@@ -4,20 +4,20 @@ Capture and log your interactions with LLMs (OpenAI UI, GitHub Copilot in VS Cod
 
 ## Features
 
-- 🤖 **OpenAI UI Logging**: Browser extension captures ChatGPT conversations
-- 💻 **VS Code/GitHub Copilot Logging**: Monitors code completions and suggestions  
-- 🗄️ **MongoDB Storage**: Structured data storage for easy querying
+- 🤖 **OpenAI UI Logging**: Browser extension captures complete ChatGPT conversations
+- 💬 **Conversation-Based Storage**: Groups messages by conversation ID for better context
+- 🗄️ **MongoDB Storage**: Structured data storage with conversation collections
 - 📊 **Export Capabilities**: JSON, CSV, and training-ready formats
 - 🔒 **Local Storage**: All data stays on your machine
-- ⚡ **Real-time Capture**: No manual intervention needed
+- ⚡ **Real-time Capture**: Automatic detection with 5-second refresh rate
+- 🔄 **Progressive Response Handling**: Captures streaming ChatGPT responses correctly
 
 ## Quick Start
 
 1. **Prerequisites**
    - Node.js 16+
    - MongoDB (local instance)
-   - Chrome/Edge browser
-   - VS Code with GitHub Copilot extension
+   - Firefox or Chrome/Edge browser
 
 2. **Installation**
    ```bash
@@ -28,68 +28,87 @@ Capture and log your interactions with LLMs (OpenAI UI, GitHub Copilot in VS Cod
 
 3. **Start the System**
    ```bash
-   # Terminal 1: Start the main server
+   # Start the main server
    npm start
-   
-   # Terminal 2: Start VS Code logger
-   npm run vscode-logger
    ```
 
-4. **Build and Install Browser Extensions**
-   ```bash
-   npm run build-extensions
-   ```
+4. **Install Browser Extension**
+   
+   **For Firefox (Recommended):**
+   - Open `about:debugging`
+   - Click "This Firefox" in sidebar
+   - Click "Load Temporary Add-on"
+   - Select `manifest.json` in `src/browser-extension/` folder
    
    **For Chrome/Edge:**
    - Open `chrome://extensions/` (or `edge://extensions/`)
    - Enable "Developer mode"
    - Click "Load unpacked"
-   - Select `dist/chrome-extension/` folder
-   
-   **For Firefox:**
-   - Open `about:debugging`
-   - Click "This Firefox" in sidebar
-   - Click "Load Temporary Add-on"
-   - Select `manifest.json` in `dist/firefox-extension/` folder
+   - Select `src/browser-extension/` folder (may need Manifest V3 updates)
 
 ## Usage
 
 ### OpenAI UI Logging
 - Install the browser extension
-- Use ChatGPT normally
-- Interactions are automatically captured and stored
-
-### VS Code/Copilot Logging  
-- Start the VS Code logger
-- Use GitHub Copilot in VS Code
-- Code completions and suggestions are logged
+- Navigate to ChatGPT (chatgpt.com)
+- Start or continue conversations
+- Complete conversations are automatically captured and stored by conversation ID
+- Extension monitors every 5 seconds for new messages
+- Progressive responses (streaming) are handled correctly
 
 ### Data Access
-- View interactions: `GET http://localhost:3000/api/interactions`
+- View conversations: `GET http://localhost:3000/api/conversations`
+- View individual interactions: `GET http://localhost:3000/api/interactions`
 - Export data: `GET http://localhost:3000/api/export?format=training`
-- Filter by source: `GET http://localhost:3000/api/interactions?source=openai-ui`
+- Filter by source: `GET http://localhost:3000/api/conversations?source=openai-ui`
 - MongoDB Compass (GUI): Connect to `mongodb://localhost:27017/llm_interactions`
 
 ## Data Structure
 
+### Conversation-Based Storage (New)
+```json
+{
+  "_id": "ObjectId",
+  "conversationId": "chatgpt-conversation-uuid",
+  "sessionId": "session_123_abc",
+  "source": "openai-ui",
+  "messages": [
+    {
+      "timestamp": "2024-01-01T00:00:00.000Z",
+      "role": "user",
+      "content": "Your question/request",
+      "metadata": { "model": "gpt-4" }
+    },
+    {
+      "timestamp": "2024-01-01T00:00:30.000Z",
+      "role": "assistant", 
+      "content": "AI response",
+      "metadata": { "model": "gpt-4" }
+    }
+  ],
+  "messageCount": 2,
+  "metadata": {
+    "url": "https://chatgpt.com/c/conversation-id",
+    "browser": "firefox",
+    "captureMethod": "force-reload-logger",
+    "version": "2.0"
+  }
+}
+```
+
+### Legacy Individual Interactions (Still Supported)
 ```json
 {
   "_id": "ObjectId",
   "sessionId": "session_123_abc", 
-  "source": "openai-ui | github-copilot",
+  "source": "openai-ui",
   "timestamp": "2024-01-01T00:00:00.000Z",
   "interaction": {
     "prompt": "Your question/request",
     "response": "AI response", 
-    "context": {
-      "previousMessages": [...],
-      "file": "code_file.js",
-      "language": "javascript"
-    },
     "metadata": {
       "model": "gpt-4",
-      "tokens": { "input": 100, "output": 200 },
-      "latency": 1500
+      "url": "https://chatgpt.com"
     }
   }
 }
@@ -108,17 +127,15 @@ LOG_LEVEL=info
 ## Scripts
 
 - `npm start` - Start the main server
-- `npm run dev` - Start with auto-reload  
-- `npm run vscode-logger` - Start VS Code logger
-- `npm run build-extensions` - Build browser extensions for Chrome/Firefox
+- `npm run dev` - Start with auto-reload
 - `node scripts/setup.js` - Run initial setup
 
 ## Privacy & Security
 
 - All data is stored locally on your machine
 - No data is sent to external services
-- Browser extension only monitors OpenAI domains
-- VS Code logger only reads your local log files
+- Browser extension only monitors ChatGPT domains (chatgpt.com, chat.openai.com)
+- Extension processes messages locally before sending to your local server
 
 ## Troubleshooting
 
@@ -144,10 +161,12 @@ mongod --dbpath /path/to/your/db
 - Check browser console for errors
 - Note: Firefox extension will disappear when browser closes
 
-### VS Code Logger Not Capturing
-- Ensure GitHub Copilot is active in VS Code
-- Check VS Code logs directory permissions
-- Verify the logger service is running
+### Extension Not Capturing New Messages
+- Check browser console for errors (F12 → Console)
+- Verify the local server is running on http://localhost:3000
+- Check if extension detects conversation changes
+- Look for "FORCE RELOAD" logs in browser console
+- Try refreshing the ChatGPT page
 
 ## Export Formats
 
@@ -178,4 +197,4 @@ ISC License - see LICENSE file for details.
 
 ## Disclaimer
 
-This tool is for personal use and research purposes. Ensure you comply with the terms of service of the platforms you're monitoring (OpenAI, GitHub, etc.).
+This tool is for personal use and research purposes. Ensure you comply with OpenAI's terms of service when using ChatGPT.

@@ -125,12 +125,12 @@ class CSPBypassLogger {
   }
 
   setupPeriodicCheck() {
-    // Fallback: periodic checking
-    setInterval(() => {
+    // Fallback: periodic checking (reduced frequency to minimize console spam)
+    this.checkInterval = setInterval(() => {
       this.checkForNewConversation();
-    }, 10000); // Every 10 seconds
+    }, 30000); // Every 30 seconds (reduced from 10)
     
-    console.log('⏱️ Periodic check setup');
+    console.log('⏱️ Periodic check setup - every 30 seconds');
   }
 
   looksLikeMessageContent(element) {
@@ -333,9 +333,17 @@ class CSPBypassLogger {
 
   async logInteractionPair(prompt, response) {
     try {
+      // Validate parameters to ensure correct mapping
+      if (!prompt || !response) {
+        console.error('❌ Invalid prompt/response pair:', { prompt: !!prompt, response: !!response });
+        return;
+      }
+      
       console.log('📝 Logging conversation pair...', {
         promptLength: prompt.length,
-        responseLength: response.length
+        responseLength: response.length,
+        promptPreview: 'PROMPT: ' + prompt.substring(0, 150) + '...',
+        responsePreview: 'RESPONSE: ' + response.substring(0, 150) + '...'
       });
 
       const payload = {

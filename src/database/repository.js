@@ -1,6 +1,6 @@
 const { ObjectId } = require('mongodb');
 const dbConnection = require('./connection');
-const { InteractionModel, SessionModel } = require('./models');
+const { InteractionModel, SessionModel, ConversationModel } = require('./models');
 
 class InteractionRepository {
   constructor() {
@@ -115,6 +115,105 @@ class InteractionRepository {
       return interactions;
     } catch (error) {
       console.error('Error exporting data:', error);
+      throw error;
+    }
+  }
+
+  // Conversation-based storage methods
+  async upsertConversation(conversationData) {
+    try {
+      ConversationModel.validate(conversationData);
+      
+      const existingConversation = await this.db.collection('conversations').findOne({
+        conversationId: conversationData.conversationId
+      });
+
+      if (existingConversation) {
+        // Update existing conversation with new message
+        const result = await this.db.collection('conversations').updateOne(
+          { conversationId: conversationData.conversationId },
+          { 
+            $push: { 
+              messages: {
+                timestamp: new Date(),
+                role: conversationData.role,
+                content: conversationData.content,
+                metadata: conversationData.messageMetadata || {}
+              }
+            },
+            $set: { 
+              lastUpdated: new Date(),
+              messageCount: existingConversation.messageCount + 1
+            }
+          }
+        );
+        console.log(`Updated conversation ${conversationData.conversationId} with new message`);
+        return existingConversation._id;
+      } else {
+        // Create new conversation
+        const conversation = {
+          ...ConversationModel.createSchema(),
+          conversationId: conversationData.conversationId,
+          sessionId: conversationData.sessionId,
+          source: conversationData.source,
+          title: conversationData.title || 'Untitled Conversation',
+          startTime: new Date(),
+          lastUpdated: new Date(),
+          messageCount: 1,
+          messages: [{
+            timestamp: new Date(),
+            role: conversationData.role,
+            content: conversationData.content,
+            metadata: conversationData.messageMetadata || {}
+          }],
+          metadata: conversationData.conversationMetadata || {}
+        };
+
+        const result = await this.db.collection('conversations').insertOne(conversation);
+        console.log(`Created new conversation with ID: ${result.insertedId}`);
+        return result.insertedId;
+      }
+    } catch (error) {
+      console.error('Error upserting conversation:', error);
+      throw error;
+    }
+  }
+
+  async addMessageToConversation(conversationId, role, content, messageMetadata = {}) {
+    try {
+      const result = await this.db.collection('conversations').updateOne(
+        { conversationId: conversationId },
+        { 
+          $push: { 
+            messages: {
+              timestamp: new Date(),
+              role: role,
+              content: content,
+              metadata: messageMetadata
+            }
+          },
+          $set: { lastUpdated: new Date() },
+          $inc: { messageCount: 1 }
+        }
+      );
+
+      if (result.matchedCount === 0) {
+        throw new Error(`Conversation ${conversationId} not found`);
+      }
+
+      console.log(`Added ${role} message to conversation ${conversationId}`);
+      return result.modifiedCount > 0;
+    } catch (error) {
+      console.error('Error adding message to conversation:', error);
+      throw error;
+    }
+  }
+
+  async getConversation(conversationId) {
+    try {
+      return await this.db.collection('conversations').findOne({ conversationId });
+    } catch (error) {
+      console.error('Error getting conversation:', error);
       throw error;
     }
   }

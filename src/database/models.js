@@ -61,7 +61,56 @@ class SessionModel {
   }
 }
 
+class ConversationModel {
+  static createSchema() {
+    return {
+      _id: new ObjectId(),
+      conversationId: String, // ChatGPT conversation ID from URL
+      sessionId: String,
+      source: String,
+      title: String, // Conversation title if available
+      startTime: new Date(),
+      lastUpdated: new Date(),
+      messageCount: Number,
+      messages: [
+        {
+          timestamp: new Date(),
+          role: String, // 'user' or 'assistant'
+          content: String,
+          metadata: {
+            messageId: String,
+            tokens: {
+              input: Number,
+              output: Number
+            }
+          }
+        }
+      ],
+      metadata: {
+        model: String,
+        url: String,
+        totalTokens: {
+          input: Number,
+          output: Number
+        }
+      }
+    };
+  }
+
+  static validate(conversation) {
+    const required = ['conversationId', 'source'];
+    for (const field of required) {
+      if (!conversation[field]) {
+        throw new Error(`Missing required field: ${field}`);
+      }
+    }
+    
+    return true;
+  }
+}
+
 module.exports = {
   InteractionModel,
-  SessionModel
+  SessionModel,
+  ConversationModel
 };

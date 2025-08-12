@@ -1,0 +1,18 @@
+# FRESH EXTENSION TEST
+
+## What to expect:
+
+Console should show:
+🚀 FORCE RELOAD LOGGER STARTING - Version 2.0-FRESH-1754993519607
+🔧 Force Reload Logger starting...
+⏱️ Periodic check every 30 seconds - FORCE RELOAD VERSION
+🔗 FORCE RELOAD: Current URL: https://chatgpt.com/c/[conversation-id]
+🆔 FORCE RELOAD: Extracted conversation ID: [conversation-id]
+📜 FORCE RELOAD: Using conversation-based storage
+💬 FORCE RELOAD: Logging entire conversation to NEW API
+
+## Database should show:
+
+NEW entries in the "conversations" collection, NOT "interactions"
+
+Extension path: /Users/akashkumar/projects/CaptureYourData/src/browser-extension-fresh-1754993519607

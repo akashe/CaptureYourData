@@ -89,6 +89,41 @@ class CaptureYourDataServer {
       }
     });
 
+    // Conversation endpoints
+    this.app.post('/api/conversations', async (req, res) => {
+      try {
+        const conversationData = {
+          conversationId: req.body.conversationId,
+          sessionId: req.body.sessionId || generateSessionId(),
+          source: req.body.source,
+          title: req.body.title,
+          role: req.body.role,
+          content: req.body.content,
+          messageMetadata: req.body.messageMetadata,
+          conversationMetadata: req.body.conversationMetadata
+        };
+
+        const id = await this.repository.upsertConversation(conversationData);
+        res.json({ success: true, id });
+      } catch (error) {
+        console.error('Error saving conversation:', error);
+        res.status(500).json({ success: false, error: error.message });
+      }
+    });
+
+    this.app.get('/api/conversations/:conversationId', async (req, res) => {
+      try {
+        const conversation = await this.repository.getConversation(req.params.conversationId);
+        if (!conversation) {
+          return res.status(404).json({ success: false, error: 'Conversation not found' });
+        }
+        res.json(conversation);
+      } catch (error) {
+        console.error('Error getting conversation:', error);
+        res.status(500).json({ success: false, error: error.message });
+      }
+    });
+
     this.app.get('/health', (req, res) => {
       res.json({ status: 'healthy', timestamp: new Date().toISOString() });
     });
